@@ -209,6 +209,7 @@
       @media (prefers-reduced-motion: reduce) {
         .tap-btn.squish img { animation: none; }
         .float-num { animation-duration: 0.01s !important; }
+        .friend-circle { animation-duration: 0.01s !important; }
         .ramen-btn, .ramen-btn svg { animation: none !important; }
       }
       .float-num {
@@ -220,6 +221,25 @@
         white-space: nowrap;
       }
       .float-num.gold { color: var(--gold-deep); font-size: 1.5rem; }
+      .float-num.friend { color: #0284c7; font-size: 1.1rem; }
+      /* 友達がタップした場所：半透明の水色の丸 */
+      .friend-circle {
+        position: absolute; z-index: 4; width: 68px; height: 68px; border-radius: 50%;
+        pointer-events: none;
+        background: rgba(56, 189, 248, 0.35);
+        border: 3px solid rgba(14, 165, 233, 0.6);
+        box-shadow: 0 0 0 2px rgba(186, 230, 253, 0.35) inset;
+        transform: translate(-50%, -50%) scale(0.35);
+        animation: friendTap 0.65s ease-out forwards;
+      }
+      @keyframes friendTap {
+        0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+        25% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%, -50%) scale(1.3); }
+      }
+      @media (prefers-color-scheme: dark) {
+        .float-num.friend { color: #7dd3fc; }
+      }
       @keyframes floatUp {
         0% { opacity: 0; margin-top: 0; }
         15% { opacity: 1; }
@@ -704,6 +724,106 @@
       .yakisoba-btn:disabled { background: var(--bg-soft); color: var(--ink-soft); cursor: not-allowed; }
       .yakisoba-flavor { font-weight: 800; color: var(--gold-deep); font-size: 0.92rem; margin: 8px 0 0; min-height: 1.2em; }
 
+      /* ---------- みんなでタップ（PeerJS） ---------- */
+      .multi-box { border: 2px solid rgba(14, 165, 233, 0.55); }
+      .multi-box .snack-status { color: #0284c7; }
+      .multi-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+      .multi-input {
+        flex: 1 1 130px; min-width: 0; border: 2px solid var(--line); border-radius: 12px;
+        background: var(--card); color: var(--ink); font-family: inherit;
+        font-weight: 800; font-size: 1rem; padding: 10px 12px;
+      }
+      .multi-input.code { text-transform: uppercase; letter-spacing: 0.14em; text-align: center; }
+      .multi-btn {
+        border: none; cursor: pointer; border-radius: 12px; flex: 1 1 auto;
+        background: #0284c7; color: #fff; font-family: inherit;
+        font-weight: 800; font-size: 0.98rem; padding: 11px 14px; line-height: 1.3;
+      }
+      .multi-btn:active { transform: scale(0.97); }
+      .multi-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .multi-btn.sub { background: var(--card); color: #0284c7; border: 2px solid rgba(14, 165, 233, 0.6); }
+      .multi-code {
+        font-size: 1.7rem; font-weight: 800; letter-spacing: 0.22em; text-align: center;
+        color: #0284c7; margin: 6px 0 2px; overflow-wrap: anywhere;
+      }
+      .multi-members { text-align: center; font-weight: 700; color: var(--ink-soft); font-size: 0.88rem; line-height: 1.6; margin: 2px 0 4px; overflow-wrap: anywhere; }
+      /* セーブデータ切り替え（ひとり用／友達用） */
+      .multi-save { border: 2px dashed rgba(14, 165, 233, 0.45); border-radius: 14px; padding: 10px 12px; margin: 10px 0; }
+      .multi-save-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+      .multi-save-title { font-weight: 800; }
+      .save-seg { display: flex; border: 2px solid rgba(14, 165, 233, 0.6); border-radius: 999px; overflow: hidden; }
+      .save-seg button {
+        border: none; background: var(--card); color: #0284c7; cursor: pointer;
+        font-family: inherit; font-weight: 800; font-size: 0.9rem; padding: 8px 14px;
+      }
+      .save-seg button.active { background: #0284c7; color: #fff; }
+      .save-seg button:disabled { opacity: 0.55; cursor: not-allowed; }
+      .multi-save-note { color: var(--ink-soft); font-size: 0.82rem; line-height: 1.55; margin: 8px 0 0; }
+      /* メンバー一覧・ランキング・協力ボーナス */
+      .multi-rank { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 6px 0 2px; }
+      .multi-chip {
+        border: 2px solid rgba(14, 165, 233, 0.45); border-radius: 999px; padding: 4px 11px;
+        font-weight: 800; font-size: 0.85rem; color: #0284c7; background: var(--card);
+        max-width: 100%; overflow-wrap: anywhere;
+      }
+      .multi-chip.me { background: #0284c7; color: #fff; }
+      .multi-chip small { font-weight: 700; opacity: 0.85; }
+      .coop-bar { height: 10px; border-radius: 999px; background: var(--bg-soft); overflow: hidden; margin: 8px 0 2px; }
+      .coop-bar i { display: block; height: 100%; width: 0%; border-radius: 999px; background: #38bdf8; transition: width 0.25s ease; }
+      /* チャット */
+      .chat-box { margin-top: 12px; border-top: 2px solid rgba(14, 165, 233, 0.3); padding-top: 10px; }
+      .chat-title { font-weight: 800; margin: 0 0 8px; }
+      .chat-log {
+        height: 168px; overflow-y: auto; border: 2px solid var(--line); border-radius: 14px;
+        background: var(--bg-soft); padding: 10px; display: flex; flex-direction: column; gap: 7px;
+        overscroll-behavior: contain;
+      }
+      .chat-msg { max-width: 88%; align-self: flex-start; overflow-wrap: anywhere; }
+      .chat-msg.me { align-self: flex-end; text-align: right; }
+      .chat-msg .chat-name { display: block; font-size: 0.74rem; font-weight: 800; color: #0284c7; margin: 0 4px 2px; }
+      .chat-msg.me .chat-name { color: var(--ink-soft); }
+      .chat-msg .chat-text {
+        display: inline-block; text-align: left; background: var(--card); color: var(--ink);
+        border: 2px solid var(--line); border-radius: 14px; padding: 7px 11px;
+        font-weight: 700; font-size: 0.95rem; line-height: 1.45; white-space: pre-wrap;
+      }
+      .chat-msg.me .chat-text { background: #0284c7; border-color: #0284c7; color: #fff; }
+      .chat-msg.stamp .chat-text { font-size: 1.18rem; font-weight: 800; }
+      .chat-sys { align-self: center; text-align: center; color: var(--ink-soft); font-size: 0.8rem; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+      .stamp-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .stamp-btn {
+        border: 2px solid rgba(14, 165, 233, 0.5); background: var(--card); color: #0284c7;
+        border-radius: 999px; padding: 7px 12px; cursor: pointer; font-family: inherit;
+        font-weight: 800; font-size: 0.88rem;
+      }
+      .stamp-btn:active { transform: scale(0.96); }
+      .friend-name {
+        position: absolute; z-index: 5; pointer-events: none; transform: translate(-50%, -130%);
+        background: rgba(2, 132, 199, 0.75); color: #fff; border-radius: 999px;
+        padding: 2px 9px; font-size: 0.76rem; font-weight: 800; white-space: nowrap;
+        max-width: 150px; overflow: hidden; text-overflow: ellipsis;
+        animation: friendName 0.9s ease-out forwards;
+      }
+      @keyframes friendName {
+        0% { opacity: 0; margin-top: 8px; }
+        20% { opacity: 1; }
+        100% { opacity: 0; margin-top: -14px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .friend-name { animation-duration: 0.01s !important; }
+        .coop-bar i { transition: none; }
+      }
+
+      /* ---------- 管理者パネル ---------- */
+      .admin-panel {
+        margin-top: 12px; border: 2px solid var(--gold); background: var(--coin-bg);
+        border-radius: 14px; padding: 12px;
+      }
+      .admin-panel .snack-status { color: var(--gold-deep); }
+      .admin-label { font-weight: 800; margin: 12px 0 2px; }
+      .admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+      .admin-grid .multi-btn { background: var(--gold); color: #3a2a00; overflow-wrap: anywhere; }
+
       /* ---------- あんぽんたん語クイズ ---------- */
       .quiz-q { font-size: 1.25rem; font-weight: 800; text-align: center; line-height: 1.6; margin: 10px 0 14px; overflow-wrap: anywhere; }
       .quiz-q .quiz-word { color: var(--accent-deep); font-size: 1.5rem; }
@@ -741,6 +861,7 @@
           <span class="rate-chip mult">倍率：<b id="multChip">×1</b>（再生 <b id="rebirthChip">0</b> 回）</span>
           <span class="rate-chip">島：<b id="islandChip">ちいさな小島</b></span>
           <button class="rate-chip ach-chip" id="achChipBtn" type="button" aria-label="実績パネルを開く">実績：<b id="achChipCount">0 / 0</b> 解除</button>
+          <span class="rate-chip">セーブ：<b id="saveChip">ひとり用</b></span>
         </div>
         <div class="offline-note" id="offlineNote" role="status"></div>
       </section>
@@ -771,6 +892,99 @@
               <span class="ramen-label" id="ramenLabel">ラーメン！</span>
             </button>
             <p class="tap-count">いままでに <span id="totalTaps">0</span> 回タップ ／ 作ったぽん合計 <span id="totalEarned">0</span> ぽん</p>
+            <div class="snack-box multi-box" aria-label="みんなでタップ">
+              <div class="snack-head">
+                <span class="snack-title">みんなでタップ</span>
+                <span class="snack-status" id="multiStatus">ひとりでタップ中</span>
+              </div>
+              <p class="snack-note">部屋を作って、コードを友達に教えてね。友達が入ってタップすると、タップした場所に名前付きの半透明の水色の丸が見えて、自分のぽんも増えるよ。部屋の中ではチャットやスタンプも送れるよ。みんなの合計タップが100回たまるごとに、全員に協力ボーナスが入るよ！</p>
+              <div class="multi-save" aria-label="セーブデータの切り替え">
+                <div class="multi-save-head">
+                  <span class="multi-save-title">セーブデータ</span>
+                  <div class="save-seg" role="group" aria-label="セーブデータを選ぶ">
+                    <button type="button" id="saveSoloBtn" class="active">ひとり用</button>
+                    <button type="button" id="saveFriendBtn">友達用</button>
+                  </div>
+                </div>
+                <p class="multi-save-note" id="saveSlotNote">いまは「ひとり用」セーブだよ。部屋に入ると自動で「友達用」セーブに切り替わって、部屋を出るとひとり用に戻るよ。友達と遊んだ分で、ひとり用のデータが上書きされることはないよ。</p>
+              </div>
+              <div id="multiLobby">
+                <div class="multi-row">
+                  <input class="multi-input" id="multiName" type="text" maxlength="20" placeholder="なまえ（20文字まで）" autocomplete="off" aria-label="なまえ" />
+                  <button class="multi-btn sub" id="multiNameRandom" type="button" style="flex:0 1 auto">おまかせ</button>
+                </div>
+                <p class="snack-note" style="margin:6px 0 0">なまえはチャットやタップした場所の丸に表示されるよ。次に開いたときも覚えているよ（空っぽだと「あんぽんたん」になるよ）。</p>
+                <div class="multi-row">
+                  <button class="multi-btn" id="multiCreate" type="button">部屋を作る</button>
+                </div>
+                <div class="multi-row">
+                  <input class="multi-input code" id="multiCodeInput" type="text" maxlength="24" placeholder="コード" autocomplete="off" autocapitalize="characters" aria-label="部屋コード" />
+                  <button class="multi-btn sub" id="multiJoin" type="button">友達の部屋に入る</button>
+                </div>
+                <div class="multi-row" id="multiAgainRow" hidden>
+                  <button class="multi-btn sub" id="multiRejoin" type="button">前回の部屋にもう一度入る</button>
+                  <button class="multi-btn sub" id="multiRemake" type="button">同じコードで部屋を作る</button>
+                </div>
+              </div>
+              <div id="multiRoom" hidden>
+                <p class="multi-code" id="multiCodeText"></p>
+                <p class="multi-members" id="multiMembers"></p>
+                <div class="multi-rank" id="multiRank" aria-label="メンバーのタップ数ランキング"></div>
+                <div class="coop-bar" aria-hidden="true"><i id="coopBarFill"></i></div>
+                <p class="multi-members" id="coopText"></p>
+                <div class="multi-row">
+                  <input class="multi-input" id="multiNameInRoom" type="text" maxlength="20" placeholder="なまえを変える" autocomplete="off" aria-label="なまえを変える" />
+                  <button class="multi-btn sub" id="multiRename" type="button" style="flex:0 1 auto">名前を変更</button>
+                </div>
+                <div class="multi-row">
+                  <button class="multi-btn" id="multiCopy" type="button">コードをコピー</button>
+                  <button class="multi-btn sub" id="multiInvite" type="button">招待文をコピー</button>
+                  <button class="multi-btn sub" id="multiLeave" type="button">部屋を出る</button>
+                </div>
+                <div class="chat-box" aria-label="部屋のチャット">
+                  <p class="chat-title">チャット</p>
+                  <div class="chat-log" id="chatLog" role="log" aria-live="polite" aria-label="チャットの履歴"></div>
+                  <div class="stamp-row" id="stampRow" aria-label="スタンプ"></div>
+                  <div class="multi-row">
+                    <input class="multi-input" id="chatInput" type="text" maxlength="100" placeholder="メッセージを入力" autocomplete="off" aria-label="チャットのメッセージ" />
+                    <button class="multi-btn" id="chatSend" type="button" style="flex:0 1 auto">送る</button>
+                  </div>
+                </div>
+              </div>
+              <div class="admin-panel" id="adminPanel" hidden aria-label="管理者パネル">
+                <div class="snack-head">
+                  <span class="snack-title">管理者パネル</span>
+                  <span class="snack-status">AKITO-SuperHyper</span>
+                </div>
+                <p class="snack-note" id="adminInfo"></p>
+                <p class="admin-label">ぽんを増やす（単位を選んでね）</p>
+                <div class="multi-row">
+                  <select class="multi-input" id="adminUnit" aria-label="単位を選ぶ" style="flex:1 1 140px"></select>
+                </div>
+                <div class="admin-grid">
+                  <button class="multi-btn" id="adminAdd1" type="button">＋1ぽん</button>
+                  <button class="multi-btn" id="adminAdd10" type="button">＋10ぽん</button>
+                  <button class="multi-btn" id="adminAdd100" type="button">＋100ぽん</button>
+                  <button class="multi-btn" id="adminAdd1000" type="button">＋1000ぽん</button>
+                </div>
+                <p class="admin-label">実績・称号</p>
+                <div class="multi-row">
+                  <button class="multi-btn sub" id="adminAchAll" type="button">実績と称号を全部解除</button>
+                  <button class="multi-btn sub" id="adminAchClear" type="button">実績を全部消す</button>
+                </div>
+                <p class="admin-label">再生（無料・ペナルティなし。ぽんも強化も仲間も消えない）</p>
+                <div class="multi-row">
+                  <button class="multi-btn" id="adminRebirth1" type="button">無料で再生する</button>
+                  <button class="multi-btn sub" id="adminRebirth10" type="button">無料で10回再生</button>
+                  <button class="multi-btn sub" id="adminRebirthReset" type="button">再生回数を0に戻す</button>
+                </div>
+                <p class="admin-label">その他</p>
+                <div class="multi-row">
+                  <button class="multi-btn sub" id="adminRamen" type="button">ラーメンを出す</button>
+                  <button class="multi-btn sub" id="adminCoolClear" type="button">おやつ・焼きそばの待ち時間をなくす</button>
+                </div>
+              </div>
+            </div>
             <div class="snack-box" aria-label="おやつタイム">
               <div class="snack-head">
                 <span class="snack-title">おやつタイム</span>
@@ -1030,6 +1244,8 @@
         <p>数字の単位は 万・億・兆…無量大数の先もずっと続いて、華厳経の単位（矜羯羅…不可説不可説転）まで表せるよ。不可説不可説転を超えると、国民の名前の単位のはしご（たんたんぽん→にゃんぽんたん→ぽんぽんたん→あほんたん→たんたんめん→あんぽん太郎→あんぽんたん）で数えるよ！</p>
         <p>メイン画面の「おやつタイム」では、おやつを食べてしばらくパワーアップできるよ（5分に1回まで）。「発展」タブでは、仲間の数で育つ島の発展、お題ミッション、ポーズ図鑑、オーラの形、称号、あんぽんたん語クイズが見られるよ。メイン画面では、0.4ぽん（200円）のスペシャル焼きそばも買えるよ（何味になるかはお楽しみ！）。空の色は実際の時刻に合わせて朝・昼・夕方・夜で変わる。毎日開くとログインボーナスももらえるよ！</p>
         <p>進行は自動で保存されるから、閉じても続きから遊べる。いない間も仲間が ぽん を作ってくれているよ（最大8時間分まで）。</p>
+        <p><b>バージョン6.2の更新：</b>友達と遊ぶときの便利機能を増やしたよ。部屋のチャットとスタンプ、名前機能（覚えてくれて、部屋の中でも変えられる。タップの水色の丸にも名前が出る）、「友達用」専用セーブデータ（部屋に入ると自動で切り替わり、ひとり用のデータは上書きされない）、メンバーのタップ数ランキング、みんな合計100タップごとの協力ボーナス、招待文コピー、前回の部屋への再入室・同じコードで作り直し、切れたときの自動再接続。ラーメンをつかまえたことやおやつを食べたことも、チャットに流れるよ。</p>
+        <p><b>バージョン6.1の更新：</b>「みんなでタップ」を追加したよ。部屋を作ってコードを友達に教えると、一緒にタップできる。友達がタップした場所は半透明の水色の丸で見えて、自分のぽんも増えるよ。</p>
         <p><b>バージョン6.0の更新：</b>ポーズ図鑑が29枚に増えたよ（帽子・りんご・2匹）。スペシャル焼きそば（0.4ぽん＝200円、何味にもなる！）と、あんぽんたん語クイズ（全36単語、正解でぽん報酬）を追加。実績と称号も増えて、島の発展は全20段階になったよ（無限に広がる島の先がある！）。</p>
       </section>
 
@@ -1042,11 +1258,11 @@
       <div class="danger-zone">
         <button class="reset-btn" id="resetBtn" type="button">データをリセット</button>
         <div class="reset-confirm" id="resetConfirm">
-          <span class="msg">本当に全部消して最初からにする？（再生回数と実績も消えるよ）</span>
+          <span class="msg" id="resetMsg">本当に全部消して最初からにする？（再生回数と実績も消えるよ）</span>
           <button class="reset-yes" id="resetYes" type="button">はい、リセットする</button>
           <button class="reset-no" id="resetNo" type="button">やめる</button>
         </div>
-        <p class="save-note">進行はこの端末に自動保存されています。</p>
+        <p class="save-note" id="saveNoteText">進行はこの端末に自動保存されています（いまは「ひとり用」セーブ）。「友達用」セーブは別に保存されるよ。</p>
       </div>
           </div><!-- /記録パネル -->
 
@@ -1105,7 +1321,7 @@
         <p class="title-sub">タップして ぽん を集めよう！</p>
         <button class="start-btn" id="startBtn" type="button">はじめる</button>
         <button class="title-sub-btn" id="titleSettingsBtn" type="button">設定</button>
-        <p class="title-version">バージョン 6.0</p>
+        <p class="title-version">バージョン 6.2</p>
       </div>
     </div>
 
@@ -1118,6 +1334,7 @@
           <li>たまった ぽん で「タップ強化」と「仲間」を買おう。仲間は自動で ぽん を作ってくれる。</li>
           <li>ラーメン（全16種類）は毎秒抽選で現れるよ。タップするとボーナス！ 珍しい種類ほど大きい。「図鑑」タブで集めた種類をチェックできるよ。</li>
           <li>「再生」すると全部リセットされる代わりに、獲得量が1.1倍ずつ上がっていくよ。統計・実績・図鑑は消えないよ。</li>
+          <li>「みんなでタップ」で部屋を作ってコードを友達に教えると、一緒にタップできるよ。友達のタップした場所は名前付きの半透明の水色の丸で見えるよ。チャットやスタンプも送れて、セーブデータは「友達用」に自動で切り替わるから、ひとり用のデータは上書きされないよ。</li>
         </ol>
         <button class="start-btn" id="howtoCloseBtn" type="button">わかった！</button>
       </div>
@@ -1199,12 +1416,12 @@
           <button class="set-btn" id="importBtn" type="button">読み込む</button>
           <input type="file" id="importFile" accept=".json,application/json" hidden />
         </div>
-        <p class="set-note">セーブJSONには、再生した回数や所持数などの「元の数字」だけが入っているよ。倍率や価格は読み込み時に自動で計算される。古い形式のセーブもそのまま読み込めるよ。読み込むと今のデータに上書きされるので、大事なデータは先に書き出しておこう。</p>
+        <p class="set-note">セーブJSONには、再生した回数や所持数などの「元の数字」だけが入っているよ。倍率や価格は読み込み時に自動で計算される。古い形式のセーブもそのまま読み込めるよ。書き出し・読み込みは、いま使っているセーブ（ひとり用／友達用）が対象だよ。友達用セーブのJSONを読み込むと、自動で友達用に切り替わってから読み込まれるよ。大事なデータは先に書き出しておこう。</p>
 
         <h3>クレジット</h3>
         <div class="credit-box">
           <p class="credit-title">あんぽんたんクリッカー</p>
-          <p>バージョン 6.0</p>
+          <p>バージョン 6.2</p>
           <p>製作：akito（あんぽんたん共和国）</p>
           <p>通貨「ぽん」の設定：太雅</p>
           <p>あんぽんたん共和国で作られたゲームです。</p>
@@ -1497,6 +1714,7 @@
       }
     </style>
 
+    <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
     <script>
       "use strict";
 
@@ -2123,6 +2341,9 @@
         { id: "snack100", genre: "other", name: "おやつの神様", desc: "おやつを合計100回食べる", test: function (s) { return (s.snack ? s.snack.total : 0) >= 100; }, prog: function (s) { return P(s.snack ? s.snack.total : 0, 100, "回"); } },
         { id: "pose20", genre: "other", name: "ポーズ上級者", desc: "祭りのポーズを20種類使う", test: function (s) { return posesSeenCount(s) >= 20; }, prog: function (s) { return P(posesSeenCount(s), 20, "種類"); } },
         /* メタ実績（一番最後・自分自身は数えない） */
+        { id: "multi1", genre: "other", name: "ぽんぽぽ（友達）", desc: "友達の部屋に入るか、部屋を作って友達とタップする", test: function (s) { return !!(s.multiStats && s.multiStats.rooms >= 1); }, prog: function (s) { return P(s.multiStats ? s.multiStats.rooms : 0, 1, "回"); } },
+        { id: "multiTap100", genre: "other", name: "水色の丸いっぱい", desc: "友達のタップを合計100回受ける", test: function (s) { return !!(s.multiStats && s.multiStats.friendTaps >= 100); }, prog: function (s) { return P(s.multiStats ? s.multiStats.friendTaps : 0, 100, "回"); } },
+        { id: "multiChat10", genre: "other", name: "おしゃべりぽんたん", desc: "部屋のチャットで合計10回メッセージを送る", test: function (s) { return !!(s.multiStats && s.multiStats.chats >= 10); }, prog: function (s) { return P(s.multiStats ? s.multiStats.chats : 0, 10, "回"); } },
         { id: "allAch", genre: "other", name: "実績コンプリート！", desc: "この実績以外の、すべての実績を解除する", meta: true,
           test: function (s) { return otherAchUnlocked(s) >= ACHIEVEMENTS.length - 1; },
           prog: function (s) { return P(otherAchUnlocked(s), ACHIEVEMENTS.length - 1, "個"); } }
@@ -2138,7 +2359,8 @@
         bgmOn: false, bgmVol: 50,
         vibOn: true, fxOn: true,
         numFmt: "short", theme: "auto",
-        seenHowto: false
+        seenHowto: false,
+        multiName: "", multiLastCode: ""
       };
 
       function loadSettings() {
@@ -2249,7 +2471,11 @@
       /* ================= 状態 =================
          所持ぽん・累計獲得ぽんは BN（巨大数）。それ以外は「元の数字」（カウント類）。
          統計・図鑑・実績・称号は永続データで、再生では消えない。 */
-      var SAVE_KEY = "anpontan-clicker-v1";
+      var SAVE_KEY = "anpontan-clicker-v1"; /* ひとり用（今までのセーブそのまま） */
+      var FRIEND_SAVE_KEY = "anpontan-clicker-friend-v1"; /* 友達と一緒にやるとき専用 */
+      var currentSaveSlot = "solo"; /* "solo" | "friend" */
+      function currentSaveKey() { return currentSaveSlot === "friend" ? FRIEND_SAVE_KEY : SAVE_KEY; }
+      function saveSlotLabel(slot) { return slot === "friend" ? "友達用" : "ひとり用"; }
       var SAVE_FORMAT_VERSION = 3;
       var state = freshState();
 
@@ -2266,7 +2492,8 @@
           poseId: "", posesSeen: {},
           snack: { id: "", until: 0, coolUntil: 0, total: 0 },
           yakisoba: { until: 0, coolUntil: 0, total: 0, flavor: "", flavors: {} },
-          quiz: { total: 0, correct: 0, streak: 0, bestStreak: 0 }
+          quiz: { total: 0, correct: 0, streak: 0, bestStreak: 0 },
+          multiStats: { rooms: 0, friendTaps: 0, chats: 0 }
         };
       }
       function numOr(v, fallback) {
@@ -2305,6 +2532,7 @@
         });
         return {
           "ゲーム": "あんぽんたんクリッカー",
+          "セーブの種類": saveSlotLabel(currentSaveSlot),
           "セーブ形式バージョン": SAVE_FORMAT_VERSION,
           "保存日時": new Date().toISOString(),
           "保存した時刻": Date.now(),
@@ -2329,7 +2557,10 @@
             "焼きそばを食べた回数": state.yakisoba ? state.yakisoba.total : 0,
             "クイズに答えた回数": state.quiz ? state.quiz.total : 0,
             "クイズに正解した回数": state.quiz ? state.quiz.correct : 0,
-            "クイズの最高連続正解": state.quiz ? state.quiz.bestStreak : 0
+            "クイズの最高連続正解": state.quiz ? state.quiz.bestStreak : 0,
+            "友達とタップした部屋の回数": state.multiStats ? state.multiStats.rooms : 0,
+            "友達のタップを受けた合計": state.multiStats ? state.multiStats.friendTaps : 0,
+            "チャットを送った回数": state.multiStats ? state.multiStats.chats : 0
           },
           "ラーメン図鑑": ramen,
           "実績": { "解除済みの実績ID": achIds },
@@ -2440,6 +2671,11 @@
           streak: Math.max(0, Math.floor(numOr(qz["連続正解"], 0))),
           bestStreak: Math.max(0, Math.floor(numOr(st["クイズの最高連続正解"], 0)))
         };
+        s.multiStats = {
+          rooms: Math.max(0, Math.floor(numOr(st["友達とタップした部屋の回数"], 0))),
+          friendTaps: Math.max(0, Math.floor(numOr(st["友達のタップを受けた合計"], 0))),
+          chats: Math.max(0, Math.floor(numOr(st["チャットを送った回数"], 0)))
+        };
         var lg = (d["ログイン"] && typeof d["ログイン"] === "object") ? d["ログイン"] : {};
         s.login = {
           lastDate: typeof lg["最終ログイン日"] === "string" ? lg["最終ログイン日"] : "",
@@ -2521,15 +2757,75 @@
 
       function load() {
         try {
-          var raw = localStorage.getItem(SAVE_KEY);
-          if (!raw) return;
-          applyAnySave(JSON.parse(raw));
-        } catch (e) { /* 保存データが壊れていたら最初から */ }
+          var raw = localStorage.getItem(currentSaveKey());
+          if (!raw) { state = freshState(); return; }
+          if (!applyAnySave(JSON.parse(raw))) state = freshState();
+        } catch (e) { state = freshState(); /* 保存データが壊れていたら最初から */ }
       }
 
       function save() {
         state.lastTime = Date.now();
-        try { localStorage.setItem(SAVE_KEY, JSON.stringify(buildSaveObject())); } catch (e) { /* 保存できない環境では何もしない */ }
+        try { localStorage.setItem(currentSaveKey(), JSON.stringify(buildSaveObject())); } catch (e) { /* 保存できない環境では何もしない */ }
+      }
+
+      /* いない間の自動生産（最大8時間分）。セーブ切り替え時にも、そのセーブぶんを計算する */
+      function applyOfflineEarnings() {
+        var pps = perSec();
+        if (pps.m === 0) return;
+        var awaySec = Math.floor((Date.now() - state.lastTime) / 1000);
+        if (awaySec < 60) return;
+        var gain = bnMulNum(pps, Math.min(awaySec, 8 * 60 * 60));
+        if (gain.m === 0) return;
+        earn(gain);
+        if (el.offlineNote) {
+          el.offlineNote.textContent = "おかえり！ いない間に仲間たちが " + fmtBN(gain) + " ぽん作ってくれたよ。（" + saveSlotLabel(currentSaveSlot) + "セーブ）";
+          el.offlineNote.style.display = "block";
+        }
+      }
+
+      /* セーブデータの表示更新（チップ・切り替えボタン・説明） */
+      function updateSaveSlotUI() {
+        var inRoom = !!(typeof multi !== "undefined" && multi && (multi.code || multi.connecting));
+        if (el.saveChip) el.saveChip.textContent = saveSlotLabel(currentSaveSlot);
+        if (el.saveSoloBtn) {
+          el.saveSoloBtn.classList.toggle("active", currentSaveSlot === "solo");
+          el.saveSoloBtn.disabled = inRoom;
+        }
+        if (el.saveFriendBtn) {
+          el.saveFriendBtn.classList.toggle("active", currentSaveSlot === "friend");
+          el.saveFriendBtn.disabled = inRoom;
+        }
+        if (el.saveSlotNote) {
+          el.saveSlotNote.textContent = inRoom
+            ? "部屋の中では「友達用」セーブを使っているよ。ひとり用のデータは上書きされないよ。部屋を出ると、入る前のセーブに戻るよ。"
+            : (currentSaveSlot === "friend"
+              ? "いまは「友達用」セーブだよ。ひとり用のデータとは別に保存されているよ。部屋に入るとこのセーブのまま遊べるよ。"
+              : "いまは「ひとり用」セーブだよ。部屋に入ると自動で「友達用」セーブに切り替わって、部屋を出るとひとり用に戻るよ。友達と遊んだ分で、ひとり用のデータが上書きされることはないよ。");
+        }
+        var note = document.getElementById("saveNoteText");
+        if (note) note.textContent = "進行はこの端末に自動保存されています（いまは「" + saveSlotLabel(currentSaveSlot) + "」セーブ）。もう一方のセーブは別に保存されるよ。";
+      }
+
+      /* セーブ切り替え：今のセーブを保存してから、もう一方を読み込む */
+      function switchSaveSlot(slot, opts) {
+        opts = opts || {};
+        if (slot !== "solo" && slot !== "friend") return false;
+        if (slot === currentSaveSlot) { updateSaveSlotUI(); return true; }
+        save();
+        currentSaveSlot = slot;
+        load();
+        ensureMissions();
+        if (el.offlineNote) el.offlineNote.style.display = "none";
+        applyOfflineEarnings();
+        prepareLoginBonus();
+        renderAll();
+        save();
+        checkAchievements();
+        updateSaveSlotUI();
+        var title = document.getElementById("titleScreen");
+        if (typeof loginPending !== "undefined" && loginPending && title && title.classList.contains("hidden")) showLoginModal();
+        if (!opts.silent) toast("「" + saveSlotLabel(slot) + "」セーブに切り替えたよ", slot === "friend" ? "友達と遊ぶときはこのデータだよ" : "ひとりで遊ぶときはこのデータだよ");
+        return true;
       }
 
       /* ================= 計算 ================= */
@@ -2600,7 +2896,13 @@
        "missionList", "missionDoneCount", "auraPicker", "titleList", "titleCount",
        "snackList", "snackStatus", "poseList", "poseCount",
        "yakisobaBtn", "yakisobaStatus", "yakisobaFlavor",
-       "quizScore", "quizQuestion", "quizChoices", "quizResult", "quizNextBtn"
+       "quizScore", "quizQuestion", "quizChoices", "quizResult", "quizNextBtn",
+       "multiStatus", "multiLobby", "multiRoom", "multiName", "multiCreate", "multiJoin",
+       "multiCodeInput", "multiCodeText", "multiMembers", "multiCopy", "multiLeave",
+       "saveChip", "saveSoloBtn", "saveFriendBtn", "saveSlotNote",
+       "multiNameRandom", "multiAgainRow", "multiRejoin", "multiRemake",
+       "multiRank", "coopBarFill", "coopText", "multiNameInRoom", "multiRename",
+       "multiInvite", "chatLog", "stampRow", "chatInput", "chatSend"
       ].forEach(function (id) { el[id] = document.getElementById(id); });
 
       /* 通知は画面上部に最大3件まで同時に縦に積んで表示。
@@ -3080,9 +3382,9 @@ checkAchievements();
 }
 
 /* ================= タップ（長押し連打つき） ================= */
-function floatText(text, x, y, gold) {
+function floatText(text, x, y, gold, cls) {
 var s = document.createElement("span");
-s.className = "float-num" + (gold? " gold": "");
+s.className = "float-num" + (gold? " gold": "") + (cls? " " + cls: "");
 s.textContent = text;
 s.style.left = x + "px";
 s.style.top = y + "px";
@@ -3116,6 +3418,19 @@ renderStatus(); renderShop();
 renderSnack(false); renderYakisoba(false);
 updateMissionBars();
 checkAchievements();
+/* みんなでタップ中なら、タップした場所（割合）を友達に送る */
+if (multi.peer && multi.code) {
+var mrect = el.tapStage.getBoundingClientRect();
+var mx = 0.5, my = 0.5;
+if (typeof clientX === "number" && clientX > 0 && mrect.width > 0) {
+mx = (clientX - mrect.left) / mrect.width;
+my = (clientY - mrect.top) / mrect.height;
+} else {
+mx = 0.35 + Math.random() * 0.3;
+my = 0.35 + Math.random() * 0.3;
+}
+multiSendTap(Math.min(1, Math.max(0, mx)), Math.min(1, Math.max(0, my)));
+}
 }
 var holdDelayTimer = null, holdInterval = null;
 function stopHold() {
@@ -3135,6 +3450,843 @@ el.tapBtn.addEventListener(name, stopHold);
 el.tapBtn.addEventListener("animationend", function () { el.tapBtn.classList.remove("squish");});
 el.tapBtn.addEventListener("dragstart", function (ev) { ev.preventDefault();});
 el.tapBtn.addEventListener("contextmenu", function (ev) { ev.preventDefault();});
+
+/* ================= みんなでタップ（PeerJS） =================
+   部屋を作った人がホスト。友達はコードでホストにつながり、ホストが
+   タップ・チャット・お知らせを全員に中継する。タップした場所は割合（0〜1）で
+   送るので、画面の大きさが違っても相手の画面で同じ場所に、
+   名前付きの半透明の水色の丸が出る。
+   部屋に入るとセーブは自動で「友達用」に切り替わり、出ると元に戻る。 */
+var multi = {
+  peer: null, isHost: false, code: null, myName: "", myId: "",
+  conns: {}, hostConn: null, members: [],
+  myTaps: 0, friendTaps: 0, totalTaps: 0, nextGoal: 100,
+  pendingN: 0, pendingX: 0.5, pendingY: 0.5, sendTimer: null, lastSent: 0,
+  joinTimer: null, createTries: 0, connecting: false,
+  autoSwitched: false, leaving: false, reconnectTries: 0, reconnectTimer: null,
+  rosterTimer: null, renderTimer: null, chatHistory: [], lastChatAt: 0
+};
+var MULTI_PREFIX = "anpontan-clicker-";
+var MULTI_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+var ADMIN_NAME = "AKITO-SuperHyper";
+var STAMPS = ["ぽん！", "すごい！", "ラーメン！", "がんばれ！", "ぽぽぽ！", "ばいぽんたん"];
+
+function multiSetStatus(text) { el.multiStatus.textContent = text; }
+function sanitizeName(v) { return String(v || "").trim().slice(0, 20); }
+function multiMyName() {
+  var n = sanitizeName(el.multiName.value);
+  return n || "あんぽんたん";
+}
+function rememberName(name) {
+  settings.multiName = name === "あんぽんたん" ? "" : name;
+  saveSettings();
+}
+function rememberCode(code) {
+  if (!code) return;
+  settings.multiLastCode = code;
+  saveSettings();
+  multiRenderAgain();
+}
+function multiRenderAgain() {
+  var code = settings.multiLastCode || "";
+  el.multiAgainRow.hidden = !code;
+  if (code) {
+    el.multiRejoin.textContent = "前回の部屋（" + code + "）にもう一度入る";
+    el.multiRemake.textContent = "同じコード（" + code + "）で部屋を作る";
+  }
+}
+
+/* ---------- メンバー・ランキング・協力ボーナス表示 ---------- */
+function multiMemberList() {
+  var list = multi.members.map(function (m) {
+    var taps = m.taps || 0;
+    if (m.id === multi.myId) taps = Math.max(taps, multi.myTaps);
+    return { id: m.id, name: m.name, taps: taps };
+  });
+  if (!list.length && multi.code) list = [{ id: multi.myId, name: multi.myName, taps: multi.myTaps }];
+  return list;
+}
+function multiRenderMembers() {
+  var list = multiMemberList();
+  var total = list.reduce(function (a, m) { return a + m.taps; }, 0);
+  if (multi.isHost) multi.totalTaps = total;
+  else total = Math.max(total, multi.totalTaps || 0);
+  var sorted = list.slice().sort(function (a, b) { return b.taps - a.taps; });
+  el.multiMembers.textContent = "いま " + Math.max(1, list.length) + "人でタップ中 ／ みんなの合計 " + total + "回タップ";
+  el.multiRank.innerHTML = "";
+  sorted.forEach(function (m, i) {
+    var chip = document.createElement("span");
+    chip.className = "multi-chip" + (m.id === multi.myId ? " me" : "");
+    chip.textContent = (i + 1) + "位 " + m.name + (m.id === multi.myId ? "（自分）" : "") + " ";
+    var sm = document.createElement("small");
+    sm.textContent = m.taps + "回";
+    chip.appendChild(sm);
+    el.multiRank.appendChild(chip);
+  });
+  var goal = multi.nextGoal || 100;
+  var prev = goal - 100;
+  var pct = Math.min(100, Math.max(0, (total - prev) / 100 * 100));
+  el.coopBarFill.style.width = pct + "%";
+  el.coopText.textContent = list.length > 1
+    ? "協力ボーナスまで あと " + Math.max(0, goal - total) + "回（みんな合計" + goal + "回で全員にボーナス！）"
+    : "友達が入ると、みんな合計100タップごとに協力ボーナスがもらえるよ";
+  multiSetStatus(list.length > 1 ? list.length + "人でタップ中！" : "友達が入るのを待っているよ");
+}
+function multiRenderMembersSoon() {
+  if (multi.renderTimer) return;
+  multi.renderTimer = setTimeout(function () {
+    multi.renderTimer = null;
+    if (multi.code) multiRenderMembers();
+  }, 250);
+}
+function multiShowRoom() {
+  el.multiLobby.hidden = true;
+  el.multiRoom.hidden = false;
+  el.multiCodeText.textContent = multi.code || "";
+  el.multiNameInRoom.value = multi.myName;
+  multiRenderMembers();
+  updateSaveSlotUI();
+  updateAdminPanel();
+}
+function multiResetUI(statusText) {
+  el.multiNameInRoom.value = sanitizeName(el.multiName.value);
+  el.multiLobby.hidden = false;
+  el.multiRoom.hidden = true;
+  el.multiCreate.disabled = false;
+  el.multiJoin.disabled = false;
+  multiSetStatus(statusText || "ひとりでタップ中");
+  if (multi.autoSwitched && currentSaveSlot === "friend") {
+    multi.autoSwitched = false;
+    switchSaveSlot("solo", { silent: true });
+    toast("「ひとり用」セーブに戻ったよ", "友達用のデータは別に保存されているよ");
+  }
+  updateSaveSlotUI();
+  updateAdminPanel();
+}
+function multiCleanup() {
+  if (multi.joinTimer) { clearTimeout(multi.joinTimer); multi.joinTimer = null; }
+  if (multi.sendTimer) { clearTimeout(multi.sendTimer); multi.sendTimer = null; }
+  if (multi.reconnectTimer) { clearTimeout(multi.reconnectTimer); multi.reconnectTimer = null; }
+  if (multi.rosterTimer) { clearTimeout(multi.rosterTimer); multi.rosterTimer = null; }
+  Object.keys(multi.conns).forEach(function (id) {
+    try { multi.conns[id].conn.close(); } catch (e) {}
+  });
+  multi.conns = {};
+  if (multi.hostConn) { try { multi.hostConn.close(); } catch (e) {} multi.hostConn = null; }
+  if (multi.peer) { try { multi.peer.destroy(); } catch (e) {} multi.peer = null; }
+  multi.isHost = false; multi.code = null; multi.members = []; multi.pendingN = 0;
+  multi.connecting = false; multi.myId = "";
+}
+function multiLeave(silent) {
+  var wasIn = !!multi.code || multi.connecting;
+  multi.leaving = true;
+  if (multi.isHost) {
+    Object.keys(multi.conns).forEach(function (id) {
+      var c = multi.conns[id].conn;
+      if (c.open) { try { c.send({ type: "host-closed" }); } catch (e) {} }
+    });
+  } else if (multi.hostConn && multi.hostConn.open) {
+    try { multi.hostConn.send({ type: "bye" }); } catch (e) {}
+  }
+  multiCleanup();
+  multi.leaving = false;
+  multi.reconnectTries = 0;
+  multiResetUI("ひとりでタップ中");
+  if (!silent && wasIn) toast("部屋を出たよ");
+}
+function multiBroadcast(msg, exceptId) {
+  Object.keys(multi.conns).forEach(function (id) {
+    if (id === exceptId) return;
+    var c = multi.conns[id].conn;
+    if (c.open) { try { c.send(msg); } catch (e) {} }
+  });
+}
+function multiSendToRoom(msg) {
+  if (!multi.code) return;
+  if (multi.isHost) multiBroadcast(msg);
+  else if (multi.hostConn && multi.hostConn.open) {
+    try { multi.hostConn.send(msg); } catch (e) {}
+  }
+}
+function multiRoster() {
+  var list = [{ id: "host", name: multi.myName, taps: multi.myTaps }];
+  Object.keys(multi.conns).forEach(function (id) {
+    var g = multi.conns[id];
+    if (g.name) list.push({ id: id, name: g.name, taps: g.taps || 0 });
+  });
+  return list;
+}
+function multiHostRosterChanged(immediate) {
+  if (!multi.isHost) return;
+  var send = function () {
+    multi.rosterTimer = null;
+    if (!multi.isHost || !multi.code) return;
+    multi.members = multiRoster();
+    multi.totalTaps = multi.members.reduce(function (a, m) { return a + m.taps; }, 0);
+    multiBroadcast({ type: "roster", members: multi.members, total: multi.totalTaps, nextGoal: multi.nextGoal });
+    multiRenderMembers();
+  };
+  if (immediate) { if (multi.rosterTimer) clearTimeout(multi.rosterTimer); send(); return; }
+  if (!multi.rosterTimer) multi.rosterTimer = setTimeout(send, 800);
+}
+
+/* ---------- チャット ---------- */
+function chatScrollToBottom() {
+  el.chatLog.scrollTop = el.chatLog.scrollHeight;
+}
+function chatAdd(item, skipHistory) {
+  if (!skipHistory) {
+    multi.chatHistory.push(item);
+    if (multi.chatHistory.length > 60) multi.chatHistory.splice(0, multi.chatHistory.length - 60);
+  }
+  var nearBottom = el.chatLog.scrollHeight - el.chatLog.scrollTop - el.chatLog.clientHeight < 90;
+  var row = document.createElement("div");
+  if (item.kind === "sys") {
+    row.className = "chat-sys";
+    row.textContent = item.text;
+  } else {
+    row.className = "chat-msg" + (item.me ? " me" : "") + (item.stamp ? " stamp" : "");
+    var nm = document.createElement("span");
+    nm.className = "chat-name";
+    nm.textContent = item.me ? item.name + "（自分）" : item.name;
+    var tx = document.createElement("span");
+    tx.className = "chat-text";
+    tx.textContent = item.text;
+    row.appendChild(nm);
+    row.appendChild(tx);
+  }
+  el.chatLog.appendChild(row);
+  while (el.chatLog.children.length > 80) el.chatLog.removeChild(el.chatLog.firstChild);
+  if (nearBottom || item.me) chatScrollToBottom();
+}
+function chatSystem(text) { chatAdd({ kind: "sys", text: text }); }
+function chatReceive(name, text, stamp) {
+  chatAdd({ kind: "msg", name: sanitizeName(name) || "友達", text: String(text || "").slice(0, 100), stamp: !!stamp, me: false });
+  vib(10);
+  var r = el.chatLog.getBoundingClientRect();
+  var visible = r.bottom > 0 && r.top < window.innerHeight && !el.multiRoom.hidden;
+  if (!visible) toast((sanitizeName(name) || "友達") + "：" + String(text || "").slice(0, 40), "チャットにメッセージが来たよ");
+}
+function chatSend(text, stamp) {
+  text = String(text || "").trim().slice(0, 100);
+  if (!text || !multi.code) return;
+  var now = Date.now();
+  if (now - multi.lastChatAt < 300) return;
+  multi.lastChatAt = now;
+  chatAdd({ kind: "msg", name: multi.myName, text: text, stamp: !!stamp, me: true });
+  multiSendToRoom({ type: "chat", name: multi.myName, text: text, stamp: !!stamp });
+  if (!state.multiStats) state.multiStats = { rooms: 0, friendTaps: 0, chats: 0 };
+  state.multiStats.chats += 1;
+  save(); checkAchievements();
+}
+function multiSendEvent(text) {
+  if (!multi.code) return;
+  var full = multi.myName + " " + text;
+  chatSystem(full);
+  multiSendToRoom({ type: "event", text: full });
+}
+
+/* ---------- 友達のタップ：名前付き半透明の水色の丸＋ぽんが増える ---------- */
+function showFriendTap(x, y, n, name) {
+  n = Math.max(1, Math.min(50, Math.floor(n) || 1));
+  multi.friendTaps += n;
+  if (!state.multiStats) state.multiStats = { rooms: 0, friendTaps: 0, chats: 0 };
+  state.multiStats.friendTaps += n;
+  var rect = el.tapStage.getBoundingClientRect();
+  var px = Math.min(1, Math.max(0, x)) * rect.width;
+  var py = Math.min(1, Math.max(0, y)) * rect.height;
+  var circles = Math.min(4, n);
+  for (var i = 0; i < circles; i++) {
+    var c = document.createElement("span");
+    c.className = "friend-circle";
+    var jx = i === 0 ? 0 : (Math.random() - 0.5) * 56;
+    var jy = i === 0 ? 0 : (Math.random() - 0.5) * 56;
+    c.style.left = (px + jx) + "px";
+    c.style.top = (py + jy) + "px";
+    el.tapStage.appendChild(c);
+    (function (node) { setTimeout(function () { node.remove(); }, 700); })(c);
+  }
+  if (name) {
+    var label = document.createElement("span");
+    label.className = "friend-name";
+    label.textContent = sanitizeName(name);
+    label.style.left = px + "px";
+    label.style.top = py + "px";
+    el.tapStage.appendChild(label);
+    setTimeout(function () { label.remove(); }, 900);
+  }
+  var gain = bnMulNum(perTap(), n);
+  earn(gain);
+  if (settings.fxOn) {
+    el.tapBtn.classList.remove("squish");
+    void el.tapBtn.offsetWidth;
+    el.tapBtn.classList.add("squish");
+    floatText("+" + fmtRate(gain) + " ぽん", px, py, false, "friend");
+  }
+  renderStatus(); renderShop();
+  updateMissionBars();
+  checkAchievements();
+  multiRenderMembersSoon();
+}
+
+function multiSendTap(x, y) {
+  multi.myTaps += 1;
+  if (multi.isHost) {
+    multiCheckCoop();
+    multiHostRosterChanged(false);
+  }
+  multiRenderMembersSoon();
+  multi.pendingN += 1;
+  multi.pendingX = x; multi.pendingY = y;
+  var now = Date.now();
+  if (now - multi.lastSent >= 80) { multiFlushTap(); return; }
+  if (!multi.sendTimer) {
+    multi.sendTimer = setTimeout(function () {
+      multi.sendTimer = null;
+      multiFlushTap();
+    }, 80 - (now - multi.lastSent));
+  }
+}
+function multiFlushTap() {
+  if (!multi.pendingN || !multi.peer || !multi.code) { multi.pendingN = 0; return; }
+  var msg = { type: "tap", x: multi.pendingX, y: multi.pendingY, n: multi.pendingN, name: multi.myName };
+  multi.pendingN = 0;
+  multi.lastSent = Date.now();
+  multiSendToRoom(msg);
+}
+
+/* 協力ボーナス：みんな合計100タップごとに全員へ（ホストが判定） */
+function multiApplyCoopBonus(total) {
+  var bonus = bnAdd(bnMulNum(perTap(), 20), bn(100));
+  earn(bonus);
+  toast("協力ボーナス！", "みんな合計" + total + "タップ達成！ " + fmtBN(bonus) + " ぽん もらえた！");
+  chatSystem("協力ボーナス！ みんな合計" + total + "タップ達成！");
+  seGolden(); vib([30, 40, 30]);
+  renderStatus(); renderShop(); checkAchievements(); save();
+}
+function multiCheckCoop() {
+  if (!multi.isHost) return;
+  var total = multi.myTaps + Object.keys(multi.conns).reduce(function (a, id) {
+    return a + (multi.conns[id].taps || 0);
+  }, 0);
+  multi.totalTaps = total;
+  while (total >= multi.nextGoal) {
+    var goal = multi.nextGoal;
+    multi.nextGoal += 100;
+    if (multiMemberList().length > 1) {
+      multiBroadcast({ type: "coop", total: goal, nextGoal: multi.nextGoal });
+      multiApplyCoopBonus(goal);
+    }
+  }
+}
+
+function multiPeerUnavailable() {
+  multiSetStatus("通信ライブラリ（PeerJS）を読み込めなかった…ネット接続を確認してね");
+  toast("PeerJSを読み込めなかったよ", "ネット接続を確認してもう一度試してね");
+}
+function multiPrepareSave() {
+  if (currentSaveSlot === "solo") {
+    switchSaveSlot("friend", { silent: true });
+    multi.autoSwitched = true;
+    toast("「友達用」セーブに切り替えたよ", "ひとり用のデータは上書きされないよ");
+  } else {
+    multi.autoSwitched = false;
+  }
+}
+function multiResetSession() {
+  multi.myTaps = 0; multi.friendTaps = 0; multi.totalTaps = 0; multi.nextGoal = 100;
+  multi.chatHistory = [];
+  el.chatLog.innerHTML = "";
+}
+function multiCountRoom() {
+  if (!state.multiStats) state.multiStats = { rooms: 0, friendTaps: 0, chats: 0 };
+  state.multiStats.rooms += 1;
+  save(); checkAchievements();
+}
+
+/* ホスト：友達からの接続を受ける */
+function multiWireGuest(conn) {
+  multi.conns[conn.peer] = { conn: conn, name: "", taps: 0 };
+  conn.on("data", function (data) {
+    if (!data || typeof data !== "object") return;
+    var guest = multi.conns[conn.peer];
+    if (!guest) return;
+    if (data.type === "hello") {
+      guest.name = sanitizeName(data.name) || "友達";
+      toast(guest.name + " が入ってきたよ！", "一緒にタップしよう");
+      seBuy(); vib(20);
+      chatSystem(guest.name + " が入ってきたよ！");
+      multiBroadcast({ type: "event", text: guest.name + " が入ってきたよ！" }, conn.peer);
+      try {
+        conn.send({ type: "history", items: multi.chatHistory.slice(-30).map(function (item) {
+          return { kind: item.kind, name: item.name, text: item.text, stamp: !!item.stamp, me: false };
+        }) });
+      } catch (e) {}
+      multiHostRosterChanged(true);
+      multiCountRoom();
+    } else if (data.type === "tap") {
+      var n = Math.max(1, Math.min(50, Math.floor(data.n) || 1));
+      guest.taps = (guest.taps || 0) + n;
+      showFriendTap(Number(data.x) || 0.5, Number(data.y) || 0.5, n, data.name || guest.name);
+      multiBroadcast({ type: "tap", x: data.x, y: data.y, n: n, name: data.name || guest.name }, conn.peer);
+      multiCheckCoop();
+      multiHostRosterChanged(false);
+    } else if (data.type === "chat") {
+      var text = String(data.text || "").trim().slice(0, 100);
+      if (!text) return;
+      chatReceive(guest.name || data.name, text, data.stamp);
+      multiBroadcast({ type: "chat", name: guest.name || data.name, text: text, stamp: !!data.stamp }, conn.peer);
+    } else if (data.type === "event") {
+      var ev = String(data.text || "").slice(0, 140);
+      if (!ev) return;
+      chatSystem(ev);
+      multiBroadcast({ type: "event", text: ev }, conn.peer);
+    } else if (data.type === "rename") {
+      var oldName = guest.name;
+      guest.name = sanitizeName(data.name) || guest.name;
+      var msg = oldName + " は名前を「" + guest.name + "」に変えたよ";
+      chatSystem(msg);
+      multiBroadcast({ type: "event", text: msg });
+      multiHostRosterChanged(true);
+    } else if (data.type === "bye") {
+      multiDropGuest(conn.peer, true);
+    }
+  });
+  conn.on("close", function () { multiDropGuest(conn.peer, true); });
+  conn.on("error", function () { multiDropGuest(conn.peer, false); });
+}
+function multiDropGuest(id, announce) {
+  var entry = multi.conns[id];
+  if (!entry) return;
+  delete multi.conns[id];
+  if (announce && entry.name && multi.peer) {
+    toast(entry.name + " が部屋を出たよ");
+    chatSystem(entry.name + " が部屋を出たよ");
+    multiBroadcast({ type: "event", text: entry.name + " が部屋を出たよ" });
+  }
+  if (multi.peer && multi.isHost) multiHostRosterChanged(true);
+}
+
+function multiCreateRoom(preferredCode) {
+  if (typeof Peer === "undefined") { multiPeerUnavailable(); return; }
+  multiCleanup();
+  multiPrepareSave();
+  multi.myName = multiMyName();
+  rememberName(multi.myName);
+  multiResetSession();
+  multi.createTries = 0;
+  multi.connecting = true;
+  el.multiCreate.disabled = true;
+  el.multiJoin.disabled = true;
+  multiSetStatus("部屋を作っているよ…");
+  updateSaveSlotUI();
+  multiTryCreate(preferredCode || "");
+}
+function multiTryCreate(preferredCode) {
+  var code = preferredCode;
+  if (!code) {
+    code = "";
+    for (var i = 0; i < 6; i++) code += MULTI_CHARS[Math.floor(Math.random() * MULTI_CHARS.length)];
+  }
+  var peer;
+  try { peer = new Peer(MULTI_PREFIX + code); }
+  catch (e) { multiCleanup(); multiResetUI("部屋を作れなかった…もう一度試してね"); return; }
+  multi.peer = peer;
+  peer.on("open", function () {
+    if (multi.peer !== peer) return;
+    multi.isHost = true;
+    multi.code = code;
+    multi.myId = "host";
+    multi.connecting = false;
+    multi.members = multiRoster();
+    rememberCode(code);
+    multiShowRoom();
+    chatSystem("部屋を作ったよ。コード " + code + " を友達に教えてね");
+    toast("部屋を作ったよ！", "コード " + code + " を友達に教えてね");
+  });
+  peer.on("connection", function (conn) { multiWireGuest(conn); });
+  peer.on("disconnected", function () {
+    if (multi.peer !== peer || multi.leaving) return;
+    multiSetStatus("接続が切れた…つなぎ直しているよ");
+    try { peer.reconnect(); } catch (e) {}
+  });
+  peer.on("error", function (err) {
+    if (multi.peer !== peer) return;
+    if (err && err.type === "unavailable-id") {
+      if (preferredCode) {
+        multiCleanup();
+        multiResetUI("そのコードの部屋はまだ開いているよ");
+        toast("同じコードでは作れなかったよ", "前の部屋がまだ開いているみたい。「もう一度入る」を試してね");
+        return;
+      }
+      if (multi.createTries < 5) {
+        multi.createTries += 1;
+        try { peer.destroy(); } catch (e) {}
+        multiTryCreate("");
+        return;
+      }
+    }
+    if (multi.code) return;
+    multiCleanup();
+    multiResetUI("部屋を作れなかった…ネット接続を確認してもう一度試してね");
+  });
+}
+
+/* ゲスト：コードで友達の部屋に入る */
+function multiJoinRoom(codeOverride, isRetry) {
+  if (typeof Peer === "undefined") { multiPeerUnavailable(); return; }
+  var code = (codeOverride || el.multiCodeInput.value || "").trim().toUpperCase().replace(/[^A-Z0-9]/g, "");
+  if (code.length < 4) {
+    toast("コードを入力してね", "友達に教えてもらった6文字のコードだよ");
+    el.multiCodeInput.focus();
+    return;
+  }
+  if (!isRetry) {
+    multiCleanup();
+    multiPrepareSave();
+    multi.myName = multiMyName();
+    rememberName(multi.myName);
+    multiResetSession();
+    multi.reconnectTries = 0;
+  } else {
+    var keepName = multi.myName, keepAuto = multi.autoSwitched;
+    var keepTaps = multi.myTaps, keepHistory = multi.chatHistory;
+    multiCleanup();
+    multi.myName = keepName; multi.autoSwitched = keepAuto;
+    multi.myTaps = keepTaps; multi.chatHistory = keepHistory;
+  }
+  multi.connecting = true;
+  el.multiCreate.disabled = true;
+  el.multiJoin.disabled = true;
+  multiSetStatus("部屋 " + code + " につないでいるよ…");
+  updateSaveSlotUI();
+  var peer;
+  try { peer = new Peer(); }
+  catch (e) { multiCleanup(); multiResetUI("つなげなかった…もう一度試してね"); return; }
+  multi.peer = peer;
+  peer.on("open", function (id) {
+    if (multi.peer !== peer) return;
+    multi.myId = id;
+    var conn = peer.connect(MULTI_PREFIX + code, { reliable: true });
+    multi.hostConn = conn;
+    multi.joinTimer = setTimeout(function () {
+      if (multi.code || multi.peer !== peer) return;
+      multiCleanup();
+      multiResetUI("部屋が見つからなかった…コードを確認してね");
+      toast("部屋に入れなかったよ", "コードが合っているか、友達が部屋を開いているか確認してね");
+    }, 12000);
+    conn.on("open", function () {
+      if (multi.peer !== peer) return;
+      if (multi.joinTimer) { clearTimeout(multi.joinTimer); multi.joinTimer = null; }
+      multi.isHost = false;
+      multi.code = code;
+      multi.connecting = false;
+      multi.reconnectTries = 0;
+      multi.members = [{ id: multi.myId, name: multi.myName, taps: multi.myTaps }];
+      rememberCode(code);
+      try { conn.send({ type: "hello", name: multi.myName }); } catch (e) {}
+      multiShowRoom();
+      if (!isRetry) {
+        chatSystem("部屋に入ったよ！ タップすると友達に名前付きの水色の丸で見えるよ");
+        multiCountRoom();
+      } else {
+        chatSystem("部屋につなぎ直したよ！");
+      }
+      toast("部屋に入ったよ！", "タップすると友達に水色の丸で見えるよ");
+    });
+    conn.on("data", function (data) {
+      if (!data || typeof data !== "object") return;
+      if (data.type === "roster" && Array.isArray(data.members)) {
+        multi.members = data.members.map(function (m) {
+          return { id: String(m.id || ""), name: sanitizeName(m.name) || "友達", taps: Math.max(0, Math.floor(m.taps) || 0) };
+        });
+        if (typeof data.total === "number") multi.totalTaps = data.total;
+        if (typeof data.nextGoal === "number") multi.nextGoal = data.nextGoal;
+        multiRenderMembers();
+      } else if (data.type === "history" && Array.isArray(data.items)) {
+        data.items.forEach(function (item) {
+          if (!item || typeof item !== "object") return;
+          if (item.kind === "sys") chatAdd({ kind: "sys", text: String(item.text || "").slice(0, 140) });
+          else if (item.kind === "msg") {
+            chatAdd({ kind: "msg", name: sanitizeName(item.name) || "友達", text: String(item.text || "").slice(0, 100), stamp: !!item.stamp, me: !!item.me && sanitizeName(item.name) === multi.myName });
+          }
+        });
+        chatScrollToBottom();
+      } else if (data.type === "tap") {
+        showFriendTap(Number(data.x) || 0.5, Number(data.y) || 0.5, data.n, data.name);
+      } else if (data.type === "chat") {
+        chatReceive(data.name, data.text, data.stamp);
+      } else if (data.type === "event") {
+        chatSystem(String(data.text || "").slice(0, 140));
+      } else if (data.type === "coop") {
+        if (typeof data.nextGoal === "number") multi.nextGoal = data.nextGoal;
+        multiApplyCoopBonus(Math.floor(data.total) || multi.nextGoal - 100);
+        multiRenderMembers();
+      } else if (data.type === "host-closed") {
+        multiCleanup();
+        multiResetUI("部屋が閉じたよ");
+        toast("部屋が閉じたよ", "「同じコードで部屋を作る」で作り直せるよ");
+      }
+    });
+    conn.on("close", function () {
+      if (multi.peer !== peer || multi.leaving || !multi.code) return;
+      if (multi.reconnectTries < 3) {
+        multi.reconnectTries += 1;
+        var tries = multi.reconnectTries;
+        multiSetStatus("接続が切れた…つなぎ直しているよ（" + tries + "/3）");
+        chatSystem("接続が切れた…つなぎ直しているよ（" + tries + "/3）");
+        multi.reconnectTimer = setTimeout(function () {
+          multiJoinRoom(code, true);
+        }, 2500);
+        return;
+      }
+      multiCleanup();
+      multiResetUI("部屋との接続が切れたよ");
+      toast("接続が切れたよ", "「前回の部屋にもう一度入る」から入り直せるよ");
+    });
+    conn.on("error", function () {});
+  });
+  peer.on("disconnected", function () {
+    if (multi.peer !== peer || multi.leaving) return;
+    try { peer.reconnect(); } catch (e) {}
+  });
+  peer.on("error", function (err) {
+    if (multi.peer !== peer || multi.code) return;
+    if (err && err.type === "peer-unavailable") {
+      multiCleanup();
+      multiResetUI("そのコードの部屋が見つからなかったよ");
+      toast("部屋が見つからなかったよ", "コードを確認してね");
+    } else {
+      multiCleanup();
+      multiResetUI("つなげなかった…ネット接続を確認してもう一度試してね");
+    }
+  });
+}
+
+/* ---------- 名前機能 ---------- */
+var RANDOM_NAMES = ["ぽんぽぽ", "あぽ", "ぽた", "ぽぽぽ", "あんぽんたん", "ぽんぽんたん", "たんたんめん", "にゃんぽんたん", "たんたんぽん", "あほんたん"];
+function multiRandomName() {
+  var base = RANDOM_NAMES[Math.floor(Math.random() * RANDOM_NAMES.length)];
+  return base + Math.floor(10 + Math.random() * 90);
+}
+function multiRename() {
+  var name = sanitizeName(el.multiNameInRoom.value);
+  if (!name) { toast("名前を入力してね"); el.multiNameInRoom.focus(); return; }
+  if (name === multi.myName) { toast("いまの名前と同じだよ"); return; }
+  var oldName = multi.myName;
+  multi.myName = name;
+  el.multiName.value = name;
+  rememberName(name);
+  updateAdminPanel();
+  if (!multi.code) return;
+  if (multi.isHost) {
+    var msg = oldName + " は名前を「" + name + "」に変えたよ";
+    chatSystem(msg);
+    multiBroadcast({ type: "event", text: msg });
+    multiHostRosterChanged(true);
+  } else {
+    chatSystem(oldName + " は名前を「" + name + "」に変えたよ");
+    multiSendToRoom({ type: "rename", name: name });
+    multi.members = multi.members.map(function (m) {
+      return m.id === multi.myId ? { id: m.id, name: name, taps: m.taps } : m;
+    });
+    multiRenderMembers();
+  }
+  toast("名前を「" + name + "」に変えたよ");
+}
+
+/* ---------- 管理者パネル（名前が AKITO-SuperHyper のときだけ） ---------- */
+function isAdminName() {
+  return sanitizeName(el.multiName.value) === ADMIN_NAME
+    || sanitizeName(el.multiNameInRoom.value) === ADMIN_NAME
+    || ((multi.code || multi.connecting) && multi.myName === ADMIN_NAME);
+}
+function adminUnits() {
+  var units = [{ thr: bn(1), name: "ぽん" }];
+  LADDER.forEach(function (u) { units.push({ thr: u.thr, name: u.name }); });
+  return units;
+}
+function updateAdminPanel() {
+  var panel = document.getElementById("adminPanel");
+  if (!panel) return;
+  var show = isAdminName();
+  panel.hidden = !show;
+  if (show) {
+    var info = document.getElementById("adminInfo");
+    if (info) info.textContent = "いまのセーブ（" + saveSlotLabel(currentSaveSlot) + "用）に適用されるよ。再生回数 " + state.rebirths + "回 ／ 倍率 " + fmtMult(multiplier());
+    adminRefreshUnitButtons();
+  }
+}
+function adminRefreshUnitButtons() {
+  var sel = document.getElementById("adminUnit");
+  if (!sel) return;
+  var unit = adminUnits()[Number(sel.value) || 0];
+  [1, 10, 100, 1000].forEach(function (n) {
+    var b = document.getElementById("adminAdd" + n);
+    if (b) b.textContent = "＋" + n + unit.name;
+  });
+}
+function adminGuard() {
+  if (isAdminName()) return true;
+  toast("管理者パネルは使えないよ", "名前が " + ADMIN_NAME + " のときだけ使えるよ");
+  updateAdminPanel();
+  return false;
+}
+function buildAdminPanel() {
+  var sel = document.getElementById("adminUnit");
+  if (!sel) return;
+  adminUnits().forEach(function (u, i) {
+    var opt = document.createElement("option");
+    opt.value = String(i);
+    opt.textContent = u.name;
+    sel.appendChild(opt);
+  });
+  sel.addEventListener("change", adminRefreshUnitButtons);
+  [1, 10, 100, 1000].forEach(function (n) {
+    document.getElementById("adminAdd" + n).addEventListener("click", function () {
+      if (!adminGuard()) return;
+      var unit = adminUnits()[Number(sel.value) || 0];
+      var gain = bnMulNum(unit.thr, n);
+      earn(gain);
+      toast("管理者：＋" + n + unit.name + " ぽん", "合計 " + fmtBN(state.pon) + " ぽんになったよ");
+      seGolden(); vib(20);
+      save(); renderAll(); checkAchievements(); updateAdminPanel();
+    });
+  });
+  document.getElementById("adminAchAll").addEventListener("click", function () {
+    if (!adminGuard()) return;
+    ACHIEVEMENTS.forEach(function (a) { state.ach[a.id] = 1; });
+    if (typeof TITLES !== "undefined") TITLES.forEach(function (t) { state.titles[t.id] = 1; });
+    toast("管理者：実績と称号を全部解除したよ");
+    seAch(); save(); renderAll(); updateAdminPanel();
+  });
+  document.getElementById("adminAchClear").addEventListener("click", function () {
+    if (!adminGuard()) return;
+    state.ach = {};
+    toast("管理者：実績を全部消したよ", "条件を満たしている実績はすぐ戻るよ");
+    save(); renderAll(); checkAchievements(); updateAdminPanel();
+  });
+  document.getElementById("adminRebirth1").addEventListener("click", function () { adminFreeRebirth(1); });
+  document.getElementById("adminRebirth10").addEventListener("click", function () { adminFreeRebirth(10); });
+  document.getElementById("adminRebirthReset").addEventListener("click", function () {
+    if (!adminGuard()) return;
+    state.rebirths = 0;
+    toast("管理者：再生回数を0に戻したよ", "倍率は ×1 になったよ");
+    save(); renderAll(); checkAchievements(); updateAdminPanel();
+  });
+  document.getElementById("adminRamen").addEventListener("click", function () {
+    if (!adminGuard()) return;
+    if (typeof showRamen === "function") showRamen();
+    toast("管理者：ラーメンを出したよ");
+  });
+  document.getElementById("adminCoolClear").addEventListener("click", function () {
+    if (!adminGuard()) return;
+    if (state.snack) state.snack.coolUntil = 0;
+    if (state.yakisoba) state.yakisoba.coolUntil = 0;
+    toast("管理者：おやつと焼きそばの待ち時間をなくしたよ");
+    save(); renderSnack(true); renderYakisoba(true);
+  });
+  adminRefreshUnitButtons();
+}
+function adminFreeRebirth(n) {
+  if (!adminGuard()) return;
+  state.rebirths += n;
+  toast("管理者：無料で" + n + "回再生したよ", "ぽんも仲間もそのまま！ 倍率は " + fmtMult(multiplier()) + " になったよ");
+  seRebirth(); vib([40, 40, 40]);
+  save(); renderAll(); checkAchievements(); updateAdminPanel();
+}
+
+/* ---------- ボタン類 ---------- */
+el.multiCreate.addEventListener("click", function () { multiCreateRoom(""); });
+el.multiJoin.addEventListener("click", function () { multiJoinRoom("", false); });
+el.multiLeave.addEventListener("click", function () { multiLeave(false); });
+el.multiRejoin.addEventListener("click", function () {
+  if (settings.multiLastCode) { el.multiCodeInput.value = settings.multiLastCode; multiJoinRoom(settings.multiLastCode, false); }
+});
+el.multiRemake.addEventListener("click", function () {
+  if (settings.multiLastCode) multiCreateRoom(settings.multiLastCode);
+});
+el.multiCodeInput.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter") multiJoinRoom("", false);
+});
+el.multiCodeInput.addEventListener("input", function () {
+  var v = el.multiCodeInput.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 6);
+  if (el.multiCodeInput.value !== v) el.multiCodeInput.value = v;
+});
+el.multiName.addEventListener("input", function () { updateAdminPanel(); });
+el.multiName.addEventListener("change", function () {
+  var n = sanitizeName(el.multiName.value);
+  if (n) rememberName(n);
+  updateAdminPanel();
+});
+el.multiNameRandom.addEventListener("click", function () {
+  el.multiName.value = multiRandomName();
+  rememberName(el.multiName.value);
+  updateAdminPanel();
+  toast("名前は「" + el.multiName.value + "」だよ", "気に入らなかったらもう一度押してね");
+});
+el.multiRename.addEventListener("click", multiRename);
+el.multiNameInRoom.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter" && !ev.isComposing) multiRename();
+});
+el.multiNameInRoom.addEventListener("input", function () {
+  if (sanitizeName(el.multiNameInRoom.value) === ADMIN_NAME) {
+    el.multiName.value = ADMIN_NAME;
+    updateAdminPanel();
+  }
+});
+function copyText(text, doneTitle) {
+  var done = function () { toast(doneTitle, "友達に送ってね"); };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(done, function () { toast(text); });
+  } else {
+    toast(text);
+  }
+}
+el.multiCopy.addEventListener("click", function () {
+  if (!multi.code) return;
+  copyText(multi.code, "コード " + multi.code + " をコピーしたよ");
+});
+el.multiInvite.addEventListener("click", function () {
+  if (!multi.code) return;
+  copyText("あんぽんたんクリッカーで一緒にタップしよう！\n部屋コード：" + multi.code + "\n「みんなでタップ」でコードを入れて入ってね。チャットもできるよ！",
+    "招待文をコピーしたよ");
+});
+el.chatSend.addEventListener("click", function () {
+  chatSend(el.chatInput.value, false);
+  el.chatInput.value = "";
+});
+el.chatInput.addEventListener("keydown", function (ev) {
+  if (ev.key === "Enter" && !ev.isComposing && ev.keyCode !== 229) {
+    chatSend(el.chatInput.value, false);
+    el.chatInput.value = "";
+  }
+});
+STAMPS.forEach(function (stamp) {
+  var b = document.createElement("button");
+  b.type = "button";
+  b.className = "stamp-btn";
+  b.textContent = stamp;
+  b.addEventListener("click", function () { chatSend(stamp, true); });
+  el.stampRow.appendChild(b);
+});
+el.saveSoloBtn.addEventListener("click", function () {
+  if (multi.code || multi.connecting) { toast("部屋の中では切り替えられないよ", "部屋を出てから切り替えてね"); return; }
+  switchSaveSlot("solo");
+});
+el.saveFriendBtn.addEventListener("click", function () {
+  if (multi.code || multi.connecting) { toast("部屋の中では切り替えられないよ", "部屋を出てから切り替えてね"); return; }
+  switchSaveSlot("friend");
+});
+window.addEventListener("beforeunload", function () { multiLeave(true); });
+
+/* 前回の名前・コードを復元 */
+if (settings.multiName) el.multiName.value = sanitizeName(settings.multiName);
+if (settings.multiLastCode) el.multiCodeInput.value = settings.multiLastCode;
+multiRenderAgain();
+buildAdminPanel();
+updateSaveSlotUI();
+updateAdminPanel();
 
 /* ================= ラーメン（全16種類・毎秒抽選で出現） ================= */
 function pickRamen() {
@@ -3184,6 +4336,7 @@ var rect = el.tapStage.getBoundingClientRect();
 floatText("+" + fmtBN(bonus) + " ぽん！", rect.width / 2, rect.height / 3, type.mult >= 5);
 }
 toast(type.name + "！", "ボーナス " + fmtBN(bonus) + " ぽん もらえた！");
+if (typeof multiSendEvent === "function") multiSendEvent("が" + type.name + "をつかまえた！");
 hideRamen();
 save(); renderStatus(); renderShop(); renderZukan();
 checkAchievements();
@@ -3270,6 +4423,7 @@ el.offlineNote.style.display = "none";
 seRebirth(); vib([40, 40, 40]);
 save(); renderAll();
 toast("再生した！", "獲得倍率が " + fmtMult(multiplier()) + " になったよ");
+if (typeof multiSendEvent === "function") multiSendEvent("が再生した！（" + state.rebirths + "回目）");
 checkAchievements();
 window.scrollTo({ top: 0, behavior: "smooth"});
 });
@@ -3278,6 +4432,8 @@ window.scrollTo({ top: 0, behavior: "smooth"});
 var resetBtn = document.getElementById("resetBtn");
 var resetConfirm = document.getElementById("resetConfirm");
 resetBtn.addEventListener("click", function () {
+var rm = document.getElementById("resetMsg");
+if (rm) rm.textContent = "「" + saveSlotLabel(currentSaveSlot) + "用」セーブを本当に全部消して最初からにする？（再生回数と実績も消えるよ。もう一方のセーブは消えないよ）";
 resetBtn.style.display = "none";
 resetConfirm.style.display = "flex";
 });
@@ -3289,13 +4445,14 @@ document.getElementById("resetYes").addEventListener("click", function () {
 state = freshState();
 ensureMissions();
 prepareLoginBonus();
-try { localStorage.removeItem(SAVE_KEY);} catch (e) {}
+try { localStorage.removeItem(currentSaveKey());} catch (e) {}
 save();
 resetConfirm.style.display = "none";
 resetBtn.style.display = "";
 el.offlineNote.style.display = "none";
 renderAll();
-toast("データをリセットしたよ", "最初からがんばろう！");
+toast("「" + saveSlotLabel(currentSaveSlot) + "用」データをリセットしたよ", "最初からがんばろう！");
+if (typeof updateAdminPanel === "function") updateAdminPanel();
 });
 
 /* ================= タイトル画面・設定画面 ================= */
@@ -3474,8 +4631,9 @@ setTimeout(function () { URL.revokeObjectURL(url);}, 4000);
 document.getElementById("exportBtn").addEventListener("click", function () {
 save();
 var data = JSON.stringify(buildSaveObject(), null, 2);
-downloadBlob(new Blob([data], { type: "application/json"}), "anpontan-clicker-save.json");
-toast("セーブデータを書き出したよ", "anpontan-clicker-save.json");
+var fname = currentSaveSlot === "friend" ? "anpontan-clicker-friend-save.json" : "anpontan-clicker-save.json";
+downloadBlob(new Blob([data], { type: "application/json"}), fname);
+toast("「" + saveSlotLabel(currentSaveSlot) + "用」セーブを書き出したよ", fname);
 });
 var importFile = document.getElementById("importFile");
 document.getElementById("importBtn").addEventListener("click", function () { importFile.click();});
@@ -3487,12 +4645,17 @@ var reader = new FileReader();
 reader.onload = function () {
 try {
 var parsed = JSON.parse(String(reader.result));
+var kind = parsed && parsed["セーブの種類"];
+var targetSlot = (typeof multi !== "undefined" && multi && multi.code) ? "friend"
+  : (kind === "友達用" ? "friend" : (kind === "ひとり用" ? "solo" : currentSaveSlot));
+if (targetSlot !== currentSaveSlot) switchSaveSlot(targetSlot, { silent: true });
 var backupPon = state.pon, backupState = state;
 if (applyAnySave(parsed)) {
 ensureMissions();
 prepareLoginBonus();
 save(); renderAll();
-toast("セーブデータを読み込んだよ", "続きから遊べるよ");
+toast("「" + saveSlotLabel(currentSaveSlot) + "用」セーブを読み込んだよ", "続きから遊べるよ");
+if (typeof updateAdminPanel === "function") updateAdminPanel();
 } else {
 state = backupState;
 toast("読み込めなかった…", "ファイルの内容が違うみたい");
@@ -4008,6 +5171,7 @@ function eatSnack(sn) {
     toast(sn.name + "を食べた！", sn.effect + " パワーアップ中！");
   }
   seGolden(); vib([25, 40, 25]);
+  if (typeof multiSendEvent === "function") multiSendEvent("が" + sn.name + "を食べた！");
   save(); renderStatus(); renderShop(); renderSnack(true); checkAchievements();
 }
 var snackRenderSec = -1;
@@ -4072,6 +5236,7 @@ function eatYakisoba() {
     ? born.join("と") + "が1体ずつ増えた！ 全部×2（120秒）"
     : "何味にもなる不思議な味！ 全部×2（120秒）");
   seGolden(); vib([25, 40, 25]);
+  if (typeof multiSendEvent === "function") multiSendEvent("がスペシャル焼きそば（" + flavor + "）を食べた！");
   save(); renderAll(); checkAchievements();
 }
 var yakisobaRenderSec = -1;
@@ -4246,18 +5411,7 @@ prepareLoginBonus();
 applySky();
 setInterval(applySky, 30000);
 
-/* いない間の自動生産（最大8時間分） */
-(function offlineEarnings() {
-var pps = perSec();
-if (pps.m === 0) return;
-var awaySec = Math.floor((Date.now() - state.lastTime) / 1000);
-if (awaySec < 60) return;
-var gain = bnMulNum(pps, Math.min(awaySec, 8 * 60 * 60));
-if (gain.m === 0) return;
-earn(gain);
-el.offlineNote.textContent = "おかえり！ いない間に仲間たちが " + fmtBN(gain) + " ぽん作ってくれたよ。";
-el.offlineNote.style.display = "block";
-})();
+applyOfflineEarnings();
 
 buildShop();
 buildAchievements();
